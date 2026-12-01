@@ -89,7 +89,8 @@ Added for the HW5 delegated feature (F4, mood and occasion labels):
 - **A12:** IF a submitted mood label is empty or longer than 30 characters, THEN THE SYSTEM SHALL reject it with a message naming the problem.
 - **A13:** THE SYSTEM SHALL offer only labels the user has created, and SHALL NOT suggest, generate, or pre-populate mood labels.
 - **A14:** WHILE a filter is active, THE SYSTEM SHALL show which label is filtering and SHALL offer a way to clear it.
-
+- **A15:** WHEN a valid entry is submitted, THE SYSTEM SHALL store the name of the person who added it and SHALL display that name on the entry alongside the source name.
+- **A16:** IF a submitted entry does not name the person adding it, THEN THE SYSTEM SHALL reject it.
 ## Handoff Test
 `10 pts`
 

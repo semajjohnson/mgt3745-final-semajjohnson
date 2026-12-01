@@ -55,7 +55,7 @@ test('A15: an entry records who added it, separately from who recommended it', a
   assert.notEqual(row.added_by, row.source, 'who added it and who recommended it are different fields (ADR-003)');
 });
 
-test('A15: an entry that does not say who added it is rejected with 400', async () => {
+test('A16: an entry that does not say who added it is rejected with 400', async () => {
   const response = await post('/entries', { track: testTrack + '-noadder', source: testSource });
   assert.equal(response.status, 400);
   const message = await response.text();
