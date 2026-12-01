@@ -7,6 +7,9 @@
 // pair, so the POST tests below were adapted to {track, source}. The failure
 // was a real divergence between a starter test and a superseded schema, not a
 // bug in the Worker; it is logged in EVALS.md.
+//
+// ADR-003 added added_by, so a valid POST now carries three fields. The A5 test
+// below was adapted again on 2026-12-01 for the same reason.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -36,7 +39,7 @@ test("A5: WHEN a valid entry is submitted, THE SYSTEM SHALL store it with its so
   const post = await fetch(API + "/entries", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ track: marker, source: "eval-source" }),
+    body: JSON.stringify({ track: marker, source: "eval-source", added_by: "eval-adder" }),
   });
   assert.equal(post.status, 201);
   const list = await (await fetch(API + "/entries")).json();

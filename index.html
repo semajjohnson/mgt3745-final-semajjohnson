@@ -11,6 +11,10 @@
   <main>
     <h1>The Pool</h1>
     <p class="lede">Music that reached you through a person, kept with the person attached.</p>
+    <!-- ADR-003: the pool is shared and has no access control. Stated here,
+         above the form, rather than only above the list, because this is where
+         other people's names get typed. -->
+    <p class="notice">This is one shared pool. Everyone who opens this page sees every entry, including any name you type.</p>
 
     <form id="pool-form" novalidate>
       <div class="field">
@@ -22,6 +26,11 @@
         <label for="source-input">Who it came from</label>
         <p id="source-help" class="help">A person's name, 1 to 60 characters. Required.</p>
         <input id="source-input" name="source" type="text" aria-describedby="source-help form-error" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="added-by-input">Your name</label>
+        <p id="added-by-help" class="help">Who is adding this to the shared pool, 1 to 60 characters. Required. Stays filled in after you add.</p>
+        <input id="added-by-input" name="added_by" type="text" aria-describedby="added-by-help form-error" autocomplete="off">
       </div>
       <button type="submit">Add to pool</button>
       <p id="form-error" role="alert"></p>

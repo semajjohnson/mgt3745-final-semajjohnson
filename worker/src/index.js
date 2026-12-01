@@ -1,6 +1,7 @@
-// worker.js
+// worker/src/index.js
 // The whole server for The Pool. One row per track-and-person pair, with mood
-// labels in their own table keyed to the entry row.
+// labels in their own table keyed to the entry row. Since ADR-003 the pool is
+// shared, so a row also records who added it, which is not who recommended it.
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -11,6 +12,7 @@ const CORS = {
 const maxTrackLength = 200;
 const maxSourceLength = 60;
 const maxLabelLength = 30;
+const maxAddedByLength = 60;
 
 export default {
   async fetch(request, env) {
@@ -48,7 +50,7 @@ async function handle(request, env) {
   // Dismissed rows stay in the table so a dismissed pair can never be re-added (A7).
   if (request.method === "GET" && url.pathname === "/entries") {
     const { results } = await env.DB.prepare(
-      "SELECT id, track, source, created_at FROM entries WHERE dismissed = 0 ORDER BY id").all();
+      "SELECT id, track, source, added_by, created_at FROM entries WHERE dismissed = 0 ORDER BY id").all();
     const { results: labelRows } = await env.DB.prepare(
       "SELECT entry_id, label FROM labels ORDER BY label").all();
     // Labels are attached here rather than joined and concatenated, so a label
@@ -70,14 +72,24 @@ async function handle(request, env) {
 
     const track = typeof body.track === "string" ? body.track.trim() : "";
     const source = typeof body.source === "string" ? body.source.trim() : "";
+    const addedBy = typeof body.added_by === "string" ? body.added_by.trim() : "";
 
     // A8: an item with no person attached is indistinguishable from an
     // algorithmic suggestion, so it never reaches the table.
     if (!track) return badRequest("track required");
     if (!source) return badRequest("source required");
+    // ADR-003: the pool is shared, so a new entry that does not say who added
+    // it has no attribution at all. Required going forward; the 21 rows that
+    // predate the column keep NULL and are not backfilled.
+    if (!addedBy) return badRequest("added_by required");
     if (track.length > maxTrackLength) return badRequest("track too long");
     if (source.length > maxSourceLength) return badRequest("source too long");
+    if (addedBy.length > maxAddedByLength) return badRequest("added_by too long");
 
+    // Matched on track and source only, not added_by. Two people recording the
+    // same recommendation from the same person is still refused as a duplicate.
+    // That rule was written for a single-writer pool and ADR-003 does not
+    // revisit it; see DDR-007's Outcome.
     const existing = await env.DB.prepare(
       "SELECT dismissed FROM entries WHERE LOWER(track) = LOWER(?) AND LOWER(source) = LOWER(?)")
       .bind(track, source).first();
@@ -89,8 +101,8 @@ async function handle(request, env) {
       return badRequest("that track is already in the pool from that person");
     }
 
-    await env.DB.prepare("INSERT INTO entries (track, source) VALUES (?, ?)")
-      .bind(track, source).run();
+    await env.DB.prepare("INSERT INTO entries (track, source, added_by) VALUES (?, ?, ?)")
+      .bind(track, source, addedBy).run();
     return new Response(null, { status: 201, headers: CORS });
   }
 

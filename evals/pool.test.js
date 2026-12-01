@@ -9,6 +9,7 @@ if (!api) throw new Error('Set API to your Worker URL, e.g. API=https://... npm 
 const runId = Date.now();
 const testTrack = `eval-track-${runId}`;
 const testSource = `eval-source-${runId}`;
+const testAddedBy = `eval-adder-${runId}`;
 const createdIds = [];
 
 async function post(path, body) {
@@ -38,13 +39,27 @@ test('A8: POST /entries with no source name is rejected with 400', async () => {
 });
 
 test('A13: a newly created entry carries no labels until the user adds one', async () => {
-  const created = await post('/entries', { track: testTrack, source: testSource });
+  const created = await post('/entries', { track: testTrack, source: testSource, added_by: testAddedBy });
   assert.equal(created.status, 201);
 
   const row = await findTestEntry();
   assert.ok(row, 'the new entry should appear in GET /entries');
   createdIds.push(row.id);
   assert.deepEqual(row.labels, [], 'labels must not be suggested, generated, or pre-populated');
+});
+
+test('A15: an entry records who added it, separately from who recommended it', async () => {
+  const row = await findTestEntry();
+  assert.ok(row, 'the test entry must exist before checking attribution');
+  assert.equal(row.added_by, testAddedBy, 'GET /entries returns the name of the person who added it');
+  assert.notEqual(row.added_by, row.source, 'who added it and who recommended it are different fields (ADR-003)');
+});
+
+test('A15: an entry that does not say who added it is rejected with 400', async () => {
+  const response = await post('/entries', { track: testTrack + '-noadder', source: testSource });
+  assert.equal(response.status, 400);
+  const message = await response.text();
+  assert.match(message, /added_by/i, 'the 400 message should name the missing field');
 });
 
 test('A12: a label longer than 30 characters is rejected with 400', async () => {

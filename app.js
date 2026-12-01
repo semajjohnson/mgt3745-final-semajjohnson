@@ -5,10 +5,12 @@
   const maxTrackLength = 200;
   const maxSourceLength = 60;
   const maxLabelLength = 30;
+  const maxAddedByLength = 60;
 
   const poolForm = document.querySelector('#pool-form');
   const trackInput = document.querySelector('#track-input');
   const sourceInput = document.querySelector('#source-input');
+  const addedByInput = document.querySelector('#added-by-input');
   const poolList = document.querySelector('#pool-list');
   const formError = document.querySelector('#form-error');
   const saveStatus = document.querySelector('#save-status');
@@ -36,6 +38,8 @@
   // The server returns one row per track-and-person pair, so a track
   // recommended by two people is merged here for display (A6). Labels are
   // unioned the same way, since a label belongs to the track the user sees.
+  // ADR-003: adders are collected the same way as sources, because a merged
+  // item can have been contributed by more than one person.
   function mergeByTrack(rows) {
     const merged = [];
     rows.forEach(row => {
@@ -44,6 +48,9 @@
       if (match) {
         match.sources.push(row.source);
         match.ids.push(row.id);
+        if (row.added_by && !match.addedBy.some(name => name.toLowerCase() === row.added_by.toLowerCase())) {
+          match.addedBy.push(row.added_by);
+        }
         labels.forEach(label => {
           if (!match.labels.some(existing => existing.toLowerCase() === label.toLowerCase())) {
             match.labels.push(label);
@@ -53,6 +60,9 @@
         merged.push({
           track: row.track,
           sources: [row.source],
+          // Rows that predate ADR-003 have no adder. They are left empty rather
+          // than filled in, so the page shows the gap honestly.
+          addedBy: row.added_by ? [row.added_by] : [],
           ids: [row.id],
           labels: [...labels],
           createdAt: row.created_at
@@ -77,12 +87,12 @@
     }
   }
 
-  async function savePool(track, source) {
+  async function savePool(track, source, addedBy) {
     try {
       const response = await fetch(api, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ track, source })
+        body: JSON.stringify({ track, source, added_by: addedBy })
       });
       if (response.ok) return true;
       // The Worker's 400 messages name the problem, so they are shown as written.
@@ -164,9 +174,14 @@
     saveStatus.textContent = 'Dismissed. It will not come back from those people.';
   }
 
-  function formatSources(sources) {
-    if (sources.length === 1) return sources[0];
-    return `${sources.slice(0, -1).join(', ')} and ${sources[sources.length - 1]}`;
+  // Used for both the people a track came from and the people who added it.
+  // Empty names are dropped rather than rendered as a blank, so the 21 rows
+  // that predate ADR-003 read as having no adder instead of an unnamed one.
+  function formatPeople(names) {
+    const present = names.filter(Boolean);
+    if (present.length === 0) return '';
+    if (present.length === 1) return present[0];
+    return `${present.slice(0, -1).join(', ')} and ${present[present.length - 1]}`;
   }
 
   function formatDate(text) {
@@ -286,9 +301,14 @@
       trackText.className = 'item-track';
       trackText.textContent = item.track;
 
+      // ADR-003: who a track came from and who put it in the pool are different
+      // people, and that difference is the product, so both are shown.
       const metaText = document.createElement('span');
       metaText.className = 'item-meta';
-      metaText.textContent = `from ${formatSources(item.sources)} · added ${formatDate(item.createdAt)}`;
+      const adders = formatPeople(item.addedBy);
+      metaText.textContent = adders
+        ? `from ${formatPeople(item.sources)} · added by ${adders} · ${formatDate(item.createdAt)}`
+        : `from ${formatPeople(item.sources)} · ${formatDate(item.createdAt)}`;
 
       details.append(trackText, metaText, buildLabelControls(item));
 
@@ -329,10 +349,12 @@
     event.preventDefault();
     trackInput.removeAttribute('aria-invalid');
     sourceInput.removeAttribute('aria-invalid');
+    addedByInput.removeAttribute('aria-invalid');
     formError.textContent = '';
 
     const track = trackInput.value.trim();
     const source = sourceInput.value.trim();
+    const addedBy = addedByInput.value.trim();
 
     if (track.length < 1 || track.length > maxTrackLength) {
       showFieldError(`Enter a track of 1 to ${maxTrackLength} characters.`, trackInput);
@@ -342,14 +364,21 @@
       showFieldError(`Enter the name of the person this came from, 1 to ${maxSourceLength} characters.`, sourceInput);
       return;
     }
+    if (addedBy.length < 1 || addedBy.length > maxAddedByLength) {
+      showFieldError(`Enter your own name, 1 to ${maxAddedByLength} characters.`, addedByInput);
+      return;
+    }
 
-    if (!await savePool(track, source)) return;
+    if (!await savePool(track, source, addedBy)) return;
 
     await refresh();
     trackInput.value = '';
     sourceInput.value = '';
+    // Deliberately not cleared. DECISION-001 resolved to reduce capture
+    // friction, and a third required field works against that, so a name is
+    // typed once per visit rather than once per entry.
     trackInput.focus();
-    saveStatus.textContent = `Added to the pool from ${source}.`;
+    saveStatus.textContent = `Added to the pool from ${source}, by ${addedBy}.`;
   });
 
   refresh();
