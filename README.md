@@ -55,6 +55,7 @@ The success measures are rerunnable: `evals/queries/entry-survival.sql` holds al
 | Decision memo | [docs/DECISION-001.md](docs/DECISION-001.md) |
 | Real-user feedback | [docs/FEEDBACK.md](docs/FEEDBACK.md) |
 | Scaffold audits | [docs/AUDIT.md](docs/AUDIT.md) |
+| Recorded failures | [docs/FAILURES.md](docs/FAILURES.md) |
 | Deployment notes | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | Self-review with Homogenization Check | [docs/SELF-REVIEW.md](docs/SELF-REVIEW.md) |
 
