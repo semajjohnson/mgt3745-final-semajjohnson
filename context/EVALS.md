@@ -85,9 +85,10 @@ Tight: **false.** Loose: **true**, though the dependency that mattered was the f
 | A13 | Create an entry and inspect its labels. | No labels until the user adds one. | `labels` came back empty. | PASS | `evals/pool.test.js` |
 | A14 | Activate a filter. | The page names the active label and offers a way to clear it. | The active filter was named with a working Clear button. | PASS | Human check; docs/JUDGMENT.md #11 |
 | Network failure | Load with `?apiDown`. | The page states the problem and throws nothing uncaught. | The page displayed "Could not load the pool. The server returned 404." | PASS | Browser console |
-| Server returns 500 | Force the Worker's error branch. | The page shows a server-error message. | Not tested. The branch only fires on an unexpected exception, which I cannot trigger on a deployed Worker without shipping broken code. | CANNOT TEST YET | — |
-| Two clients write to the same table | Two browsers add entries at once. | Both survive; neither overwrites the other. | Not tested. ADR-002 states the pool is single-user by design. | DEFERRED | ADR-002 |
-| A1, A2, A3, A4 | Not triggerable. | — | No streaming-platform capture exists in this build. | DEFERRED | ADR-001, still deferred by ADR-002 |
+| CORS headers absent | Deploy with `const CORS = {}`, hard-reload the deployed page, read the console. | The browser blocks the request and the page says it cannot reach the server. | Blocked: "No 'Access-Control-Allow-Origin' header is present on the requested resource", then `net::ERR_FAILED`. The page rendered its own error. `curl` to the same URL still returned 200 and every row. | PASS — never tested until 2026-12-08 | docs/DDR-006.md; versions `fe62a0b5` and `c6491821` |
+| Server returns 500 | Force the Worker's error branch. | The page shows a server-error message. | Still not tested. The branch only fires on an unexpected exception, which I cannot trigger on a deployed Worker without shipping broken code. Owed since September and now recorded as owed five times. | CANNOT TEST YET | — |
+| Two clients write to the same table | Two browsers add entries at once. | Both survive; neither overwrites the other. | Three people wrote to one pool on 2026-11-20 with no interference, and one found another's entry unaided (docs/FEEDBACK.md). Re-checked by hand across two browsers on 2026-12-01. | PASS — was DEFERRED under ADR-002 | docs/ADR-003.md; docs/DDR-007.md |
+| A1, A2, A3, A4 | Not triggerable. | — | No streaming-platform capture exists in this build. | DEFERRED | ADR-001; not revisited by ADR-002 or ADR-003 |
 
 ## Production verdict (2026-12-08)
 
