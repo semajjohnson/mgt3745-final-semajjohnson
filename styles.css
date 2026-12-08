@@ -144,3 +144,14 @@ button:focus-visible, input:focus-visible {
   background: var(--color-on-primary);
   color: var(--color-primary);
 }
+/* The shared-pool disclosure (ADR-003). Not an error: nothing has gone wrong.
+   Distinguished by a tinted surface and an accent rule rather than by color
+   alone, since every state in this interface carries words (STYLE.md refusal 1). */
+.notice {
+  margin: calc(var(--space-unit) * 2) 0 calc(var(--space-unit) * 3);
+  padding: var(--space-unit) calc(var(--space-unit) * 1.5);
+  border-left: calc(var(--space-unit) * 0.5) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-chip);
+  color: var(--color-text);
+}
