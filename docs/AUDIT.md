@@ -38,4 +38,53 @@ Run on the scaffold as carried forward from `mgt3745-hw5`, before any file was c
 - Carry-forward of the HW5 scaffold onto the template stubs, unchanged, as the audit baseline: `c37886d`
 - 
 
-## Audit 2: <YYYY-MM-DD> (final-iteration window, December 9 to 14)
+## Audit 2: 2026-12-08 (final-iteration window, December 9 to 14)
+ 
+Run one day before the window opens, because the work was in hand. Facts gathered by reading every file in `context/` and checking each Audit 1 finding against the current file rather than against memory; the verdicts are mine.
+ 
+**The headline is not about any single file.** Audit 1 issued fourteen verdicts on 2026-11-03. Of the ten that required action, **six were acted on and four were not**, and every one of the six was done in the last eight days rather than in the five weeks available. This is the second time this project has recorded that pattern: [DDR-004](DDR-004.md) notes Audit 1's verdicts sitting unacted for two weeks, and the fix then was the same as the fix now, which is a deadline.
+ 
+| File | Audit 1 verdict | Acted on? | Finding now | Verdict |
+|---|---|---|---|---|
+| PROJECT.md | Rewrite | **Yes**, 2026-12-08 | Three success measures now present with their 2026-12-08 results, and the Spotify contradiction is gone. Scope and Deferred rewritten for the shared pool per ADR-003. | Keep |
+| USERS.md | Keep | n/a | Job 3 added from the 2026-11-20 sessions, marked as later than the September interviews. Four spelling errors in the interview prose fixed. | Keep |
+| FEATURES.md | Rewrite | **Partly** | "Spotify is the assumed platform" is gone and A15/A16 were added for `added_by`. But the acceptance table **still names `worker.js` four times** (rows A7, A8, A9 and the 500 row) when the file is `worker/src/index.js` — the exact defect Audit 1 raised, unfixed after five weeks. It also carries a second verification table that duplicates the one in EVALS.md; two tables now answer the same question and can drift apart. | Rewrite |
+| ARCHITECTURE.md | Merge | **Yes** | The diagram and Trust Boundary that Audit 1 found missing are both present. But neither mentions `added_by` or ADR-003, so the diagram describes the build as it was on 2026-11-30. | Rewrite |
+| STANDARDS.md | Rewrite | **Partly** | The `wrangler.toml` path claim is fixed. Three defects remain and one of them is the most important finding in this audit — see below. Header still reads "Status: ACTIVE in Module 3". | Rewrite |
+| STYLE.md | Rewrite | **Yes** | Its reference to `docs/JUDGMENT.md` now resolves, because the file was renamed from `JUDGMENT (1).md` on 2026-12-08. | Keep |
+| TOOLS.md | Rewrite | **Yes** | Ring, Checked on, Limit and Exit columns all present; the missing Claude row exists. But every "Checked on" date reads 2026-11-12, and the file says so itself: *"Audit 2 is due in the final-iteration window... Every 'Checked on' date above is from November and will be stale by then."* It is now stale, and today's CORS finding changes what the boundary section says. | Rewrite |
+| SKILLS.md | Keep | n/a | Two stale facts. It says bolt "returned nine unused dependencies"; [DDR-005](DDR-005.md) corrected that to eighteen on 2026-12-01. Header reads "Status: ACTIVE in Module 5". | Rewrite |
+| EVALS.md | Rewrite | **Yes** | Both broken references fixed on 2026-12-08: the eight `evals/pool.test.mjs` citations now name `pool.test.js`, and `docs/JUDGMENT.md` resolves. Production verdict added; verification table updated with the CORS row. | Keep |
+| CLAUDE.md | Merge | **No** | Still overlaps AGENTS.md on who may change what and how work is reviewed. Worse, its closing line instructs any agent to *"Leave STYLE, TOOLS, SKILLS, EVALS and AGENTS as previews."* All five are now real and four are graded. An agent following CLAUDE.md literally would decline to touch them. | Rewrite |
+| AGENTS.md | Keep | n/a | Content is correct for the template and **describes a process this project does not follow.** It requires a draft pull request from a branch with a linked DDR for every change, and never writing to `context/` without one. Every commit since 2026-12-01 went directly to `main`. Either the file changes or the practice does. | Rewrite |
+| DESIGN.md | Rewrite | **No** | Still the untouched template stub, with `<hex>`, `<px>` and `<family>` placeholders and a rationale section reading `<Why these values, for this user...>`. Outstanding for five weeks. The Pool has a visual interface, so the brief requires it. | Rewrite |
+| context/README.md | Remove | **No** | Still present, still stale in exactly the ways Audit 1 described: it calls AGENTS.md "a preview until Module 6", lists PROJECT.md as having graduated from PROBLEM.md, and claims ten of eleven files are real. | Remove |
+| context/curiosity/ | Merge | **No** | Still six files. `FAILURES.md` holds 2,428 bytes worth keeping; META, QUESTIONS, README, SOUL and UX total 851 bytes between them and remain headings. | Merge |
+ 
+### What this audit found that I did not expect
+ 
+**The lesson of the entire HW5 error log was never implemented.** `SKILLS.md` closes by saying: *"Before the next delegation, STANDARDS.md gets an explicit prohibition list — no new storage mechanisms, no external origins, no dependencies — because the tool will follow it and will not infer it."* `EVALS.md`'s error analysis reaches the same conclusion twice, and `DDR-005` ends on it. **STANDARDS.md contains no such list.** Its ten rules are instructions about naming, structure, comments, commits, `innerHTML`, labels, source names, `bind()`, credentials and error display. Not one of them forbids a new storage mechanism, an external origin, or a dependency.
+ 
+Two things follow from that, both uncomfortable.
+ 
+First, **Audit 1 described Rule 2 inaccurately.** It recorded Rule 2 as a rule that "forbids libraries, CDN scripts, and outside API calls," and concluded the build obeyed it. Rule 2's actual text is *"Keep structure in index.html, presentation in styles.css, and behavior in app.js. Keep application code inside the IIFE in app.js so nothing becomes an accidental global."* The prohibition appears only in the Split Test paragraph further down, which parenthetically calls it "Rule 2 (separate files, no libraries or API calls)" — describing a rule that does not say that. Audit 1 read the commentary and reported it as the rule. It is the one finding in Audit 1 that was wrong in the direction of reassurance.
+ 
+Second, **`docs/SELF-REVIEW.md` repeats the same error.** Its Craft row, written earlier today, claims STANDARDS.md "states prohibitions rather than only instructions, written *after* the error log established that four generated-code failures came from rules no file forbade." That is false. The correction is listed below and the SELF-REVIEW row is being fixed rather than left standing.
+ 
+So the single most-repeated conclusion in this project — write the prohibition down — was written down as a conclusion four times and implemented zero times, and two audits in a row reported it as done.
+ 
+**A test hook that does not exist.** STANDARDS.md's Rule 6 prompt snippet instructs: *"Test it with `?failSave` in the URL."* `app.js` implements `?apiDown`, not `?failSave`. Any agent handed that snippet would test with a parameter the page ignores and see a normal page, which reads as a pass.
+ 
+**Stale module references across four files.** STANDARDS.md says "ACTIVE in Module 3", SKILLS.md "ACTIVE in Module 5", and STANDARDS.md's Rule 6 commentary says the rule "will change when Module 4 replaces localStorage with a database" — Module 4 happened in September and D1 replaced `localStorage` then. `context/README.md` dates AGENTS.md to a Module 6 that has passed. None of these break anything; together they date the scaffold to mid-semester.
+ 
+**The scaffold has drifted from the build in the opposite direction from Audit 1.** Audit 1 found the rules files current and the architecture files behind. Audit 2 finds the reverse: PROJECT, USERS, EVALS and STYLE are current as of today, while STANDARDS, SKILLS, CLAUDE, AGENTS and ARCHITECTURE describe a project that stopped on 2026-11-30. What moved in the last eight days was ADR-003, `added_by`, the shared pool, and the production verdict — and the rules files were never told.
+ 
+**One unclosed quotation mark.** STANDARDS.md's Rule 7 prompt snippet opens with `"` and never closes it. Cosmetic, and it means the snippet runs to the end of the file if anyone copies it as written.
+ 
+### Changes made
+ 
+- Carry-forward of the HW5 scaffold onto the template stubs, unchanged, as the Audit 1 baseline: `c37886d`
+- Audit 1 remediations before the milestone check-in: see [DDR-004](DDR-004.md)
+- `docs/JUDGMENT (1).md` renamed to `JUDGMENT.md`; eight `evals/pool.test.mjs` references corrected in EVALS.md: 2026-12-08
+- PROJECT.md and USERS.md rewritten for the shared pool; README, FEEDBACK and SELF-REVIEW updated: 2026-12-08
+- Audit 2 remediations: *pending — the four unactioned Audit 1 verdicts and the findings above.*
