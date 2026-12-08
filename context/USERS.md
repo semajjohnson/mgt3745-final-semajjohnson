@@ -1,11 +1,9 @@
-# USERS
+# USERS.md
 
 Status: ACTIVE.
 
-# USERS.md
-
 **Name: Semaj Johnson**
-**Date: 09/10/2026**
+**Date: 09/10/2026** (Job 3 and the note beneath it added 2026-12-08)
 
 ---
 
@@ -19,7 +17,7 @@ Situation I asked about: The most recent track he added to his rotation, which h
 
 What surprised me:
 
-The acquisition was social, not algorithmic. The track surfaced inside a friend's Spotify Jam and he saved it to his own playlist from the shared session. He says although  his music taste is heavily impacted by his friends, he rarely discusses music reccomendations. Instead shared listening spaces like car rides, hangouts, and even social media post serve as an alternative access point for discovery. 
+The acquisition was social, not algorithmic. The track surfaced inside a friend's Spotify Jam and he saved it to his own playlist from the shared session. He says although his music taste is heavily impacted by his friends, he rarely discusses music recommendations. Instead shared listening spaces like car rides, hangouts, and even social media posts serve as an alternative access point for discovery.
 His rejection behavior is more deliberate than skipping. He gives an unwanted recommendation roughly thirty seconds, then presses X to suppress it permanently. He is not deferring the track, he is correcting the system's model of him.
 He builds mood-based playlists by recalling artists he already knows and mining their back catalogs. He is reorganizing a known library, not expanding it.
 
@@ -32,7 +30,7 @@ What surprised me:
 
 The search had two motives stacked on it. One was technical, reverse-engineering a sound off a sample of a disco record. The other was personal: he is Korean and was looking to connect the work to his own background. Neither motive is legible to a recommendation system, and he never asked one for help. The search resolved on a Reddit recommendations thread.
 He dismissed his own service's algorithm outright and had no replacement strategy for it. Discovery had simply migrated to friends and to YouTube.
-He cited his network of fellow musicians as being almost "competitive" in their approach to reccomending music. His friction is with how music is organized and retrieved (playlist don't make sense), not with what gets suggested (the indivdual songs themselves are fine).
+He cited his network of fellow musicians as being almost "competitive" in their approach to recommending music. His friction is with how music is organized and retrieved (playlists don't make sense), not with what gets suggested (the individual songs themselves are fine).
 
 ---
 
@@ -44,6 +42,10 @@ He cited his network of fellow musicians as being almost "competitive" in their 
 **Job 1:** When I want to hear something new, I want it to come from a real person whose taste I already trust, so I can add it without having to second-guess whether it's for me.
 
 **Job 2:** When I want a playlist for a specific mood, I want to draw from a pool I trust and have already vetted, so I can put it on and leave it alone.
+
+**Job 3 (added 2026-12-08, from the 2026-11-20 sessions rather than the September interviews):** When I find something worth passing on, I want to put it somewhere the people I share music with will actually see it, so I can recommend without us being on the same platform.
+
+> Jobs 1 and 2 were written on 09/10/2026 from two interviews and are both consumption-side: they describe drawing *from* a trusted pool. Three users on 2026-11-20 independently described the product as a way of *sharing* music with other people, and none described a personal archive ([FEEDBACK.md](../docs/FEEDBACK.md)). Job 3 is the contribution-side job those sessions surfaced. It is listed separately rather than folded into the others because it was not found in the original research, and [ADR-003](../docs/ADR-003.md) exists because of it. The cross-platform clause is not an inference: the first interviewee named incompatible platforms as a barrier in September, and the 2026-11-20 friend volunteered the same point as the reason to use the pool.
 
 ---
 
@@ -63,6 +65,20 @@ Why today's approach is unsatisfying: The social route has the highest hit rate 
 
 ### Profile B
 Situation: Musician, producer, or serious enthusiast for whom listening is also study [known]. Album-oriented rather than playlist-oriented [known]. Discovery is a sustained practice, not something that happens to them [known].
-Job they are hiring for: When they hear a sound they want to understand, they want to trace it back to the scene it came from, so they can work in that idiom themselves [known ]. Searches often carry a second motive beyond the music, such as identity or lineage [known].
+Job they are hiring for: When they hear a sound they want to understand, they want to trace it back to the scene it came from, so they can work in that idiom themselves [known]. Searches often carry a second motive beyond the music, such as identity or lineage [known].
 What they do today instead: Friends first as the primary channel [known]. Video platforms and community forums for niche material, chosen on the basis of the source's incentives rather than its accuracy [assumed]. Manual assembly across several sources [known].
 Why today's approach is unsatisfying: They've written off their platform's recommendations entirely and haven't replaced them, so discovery lives outside the app where their library sits [known]. Reaching a niche scene takes effort across multiple tools with no guarantee of arriving [assumed]. Their pain is organization and retrieval more than suggestion quality [known].
+
+---
+
+## What the 2026-11-20 sessions changed, and what they did not
+
+Added 2026-12-08, after [ADR-003](../docs/ADR-003.md).
+
+**Both profiles survive.** Nothing in the three sessions contradicted the September research. The Casual Listener's social acquisition and aggressive pruning, and the Deliberate Digger's retrieval problem, were both confirmed rather than revised.
+
+**What the profiles missed is the contribution side.** Both are written as someone receiving music. Neither describes wanting to *give* it, and all three users on 2026-11-20 described exactly that. The profiles are not wrong; they are half the picture, and the half they contain is the half I asked about in September.
+
+**One session is not independent evidence.** The classmate is a prior interviewee, so their description of the product as a sharing platform cannot be counted as a stranger understanding it unaided. Two of the three cold readings are independent.
+
+**Nobody in these profiles is the person whose name ends up in the table.** Both profiles describe a listener. The pool stores the name of whoever recommended a track, and those people were never interviewed, never consented, and have no route to removal. That gap is in [TOOLS.md](TOOLS.md) and ADR-003's consequences, and it is a gap in this file too.
