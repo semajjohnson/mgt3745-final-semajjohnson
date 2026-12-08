@@ -1,6 +1,6 @@
 # Architecture
 
-Status: ACTIVE in Module 3.
+Status: ACTIVE. Last reviewed 2026-12-08 (Audit 2).
 
 ## Gate
 
@@ -61,14 +61,16 @@ flowchart LR
 
     subgraph CF["Cloudflare"]
         W["Worker: mgt3745-hw4<br/>worker/src/index.js<br/>validates, authorizes, routes"]
-        D[("D1: mgt3745-entries<br/>entries, labels")]
+        D[("D1: mgt3745-entries<br/>entries: track, source, added_by<br/>labels")]
     end
 
-    Page -->|"HTTPS, CORS, JSON"| W
+    Page -->|"HTTPS, JSON<br/>CORS headers, browser-enforced only"| W
     W -->|"prepare().bind()"| D
 ```
 
-Two origins, one vendor each. GitHub Pages serves three static files; a single Cloudflare Worker answers five routes and talks to one D1 database. There is no file store, no model, no AI Gateway, and no third-party script: `worker/src/index.js` makes no outbound request, and its only binding is `env.DB`. If any of that changes, this diagram changes in the same pull request as the ADR that changes it.
+One shared pool, not one pool per listener: [ADR-003](../docs/ADR-003.md) names every reader and writer of this diagram as the same pool, and `entries.added_by` records which of them contributed a row.
+
+Two origins, one vendor each. GitHub Pages serves three static files; a single Cloudflare Worker answers six routes plus an OPTIONS preflight, and talks to one D1 database. There is no file store, no model, no AI Gateway, and no third-party script: `worker/src/index.js` makes no outbound request, and its only binding is `env.DB`. If any of that changes, this diagram changes in the same pull request as the ADR that changes it.
 
 The Worker is still named `mgt3745-hw4` because `app.js` hardcodes its URL; renaming it would change the deployed address. Cosmetic, and tracked for the final package.
 
@@ -81,19 +83,25 @@ The boundary sits between the listener's browser and Cloudflare. Everything to t
 | Browser → Worker | Track name, **the name of the person it came from**, dismissal, mood labels. Plus metadata I did not choose to send: IP address, user agent, timing, paths called | Cloudflare | Me, for everything sent. Cloudflare only for running the code I deployed. |
 | Worker → D1 | The same rows, written through `prepare().bind()` | Cloudflare | Me |
 | D1 → Worker → Browser | Undismissed entries and their labels | Back to the listener | Me |
+| Anything that can make an HTTP request → Worker | The same read access the page has. `curl` returns every row | Anyone | Me. This is not a boundary. |
 | Nothing | No outbound request leaves the Worker | — | — |
 
 **The crossing that matters.** The names stored are real people who never consented to being recorded and have no route to ask for removal. That is the sharpest unresolved exposure in this project, it is why the sourcing audit weights institutional fit at 30, and it is why D1 is ringed **Trial** rather than Adopt. Every crossing is itemised in [TOOLS.md](TOOLS.md).
 
-**What is a structure and what is only an instruction.** Rejecting an entry with no source name is a *structure*: the database column is `NOT NULL` and the Worker returns 400 before the insert, so no client can bypass it. "Never write a credential into a file" is an *instruction* in STANDARDS.md and CLAUDE.md with nothing enforcing it, which is how a live API token reached a chat window on 2026-11-10. Instructions are the ones that fail.
+**CORS is not a boundary, and this was tested rather than assumed.** On 2026-12-08 the Worker's CORS header block was removed, deployed, and the deployed page reloaded: the browser refused the request with *"No 'Access-Control-Allow-Origin' header is present on the requested resource"* and the page showed its own error. `curl` to the same URL returned 200 and every row throughout. **CORS is a control the browser enforces on the page; it is not a control the server enforces on the data.** The pool has been readable by anything that can make an HTTP request since it was deployed in September, before ADR-003 and whatever the headers said. ADR-003's consequence that names become "visible to everyone who opens the URL" is therefore an understatement: they were already visible to anything that asked, and ADR-003 only made the page admit it. Recorded in [DDR-006](../docs/DDR-006.md).
+
+**What is a structure and what is only an instruction.** Rejecting an entry with no source name is a *structure*: the database column is `NOT NULL` and the Worker returns 400 before the insert, so no client can bypass it. "Never write a credential into a file" is an *instruction* in STANDARDS.md and CLAUDE.md with nothing enforcing it, and it has now failed three times — a live API token reached a chat window on 2026-11-10 and a shell prompt twice on 2026-12-01. Instructions are the ones that fail, and the CORS finding above adds a third category: a *setting that looks like a structure and is not one*. That is the most dangerous of the three, because it reads as enforcement in every file that mentions it.
 
 ## ADR History
 
 | ADR | Decision | Status |
 |---|---|---|
 | [ADR-001](../docs/ADR-001.md) | Build the pool by hand, no platform API, `localStorage` | Superseded by ADR-002 on 2026-09-30 |
-| [ADR-002](../docs/ADR-002.md) | Entries move to a Cloudflare Worker and D1 | **Accepted.** The architecture above. |
+| [ADR-002](../docs/ADR-002.md) | Entries move to a Cloudflare Worker and D1 | Accepted. Refined, not superseded, by ADR-003. |
+| [ADR-003](../docs/ADR-003.md) | Name the shared pool as the design, without accounts; add `added_by` | **Accepted** 2026-12-01. The architecture above. |
 
 Both ADRs carry the Gate, the options, the decision, a negative consequence, and a reversal trigger. They were moved out of this file into `docs/` on 2026-11-12 so there is one copy of each rather than three; the verdict that prompted the move is in [docs/AUDIT.md](../docs/AUDIT.md).
 
-Reviewed against the project's dependencies in [docs/SOURCING-AUDIT.md](../docs/SOURCING-AUDIT.md), Audit 1, 2026-11-12. Nothing in that audit changed either decision.
+ADR-003 fired on ADR-002's own first reversal trigger — "a second person uses the pool" — when three people used one pool on 2026-11-20, so the stack above is unchanged and only the single-writer assumption was replaced.
+
+Reviewed against the project's dependencies in [docs/SOURCING-AUDIT.md](../docs/SOURCING-AUDIT.md), Audit 1, 2026-11-12. Nothing in that audit changed any of the three decisions.
