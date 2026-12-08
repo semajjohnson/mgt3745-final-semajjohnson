@@ -91,7 +91,6 @@ The one thing this repository's history does show in the right order on its own:
 Listed here because [docs/SELF-REVIEW.md](docs/SELF-REVIEW.md) found them while being written and they are not all fixed.
 
 - The production database holds 14 eval rows out of 27, because the code evals write to it and dismiss rather than delete. Development should have used `--local` from the start.
-- `.notice` has no rule in `styles.css`, so the one line in the interface that discloses the shared pool renders as plain body text.
 - A11's filter behaviour has no automated test; it is checked by hand only.
 - [DDR-006](docs/DDR-006.md)'s 500-path verification experiment has been outstanding since October.
 - Nobody named in the pool has been told it is now readable by anyone with the URL, and there is still no route to removal.
