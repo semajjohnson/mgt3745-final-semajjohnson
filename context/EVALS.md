@@ -88,3 +88,61 @@ Tight: **false.** Loose: **true**, though the dependency that mattered was the f
 | Server returns 500 | Force the Worker's error branch. | The page shows a server-error message. | Not tested. The branch only fires on an unexpected exception, which I cannot trigger on a deployed Worker without shipping broken code. | CANNOT TEST YET | — |
 | Two clients write to the same table | Two browsers add entries at once. | Both survive; neither overwrites the other. | Not tested. ADR-002 states the pool is single-user by design. | DEFERRED | ADR-002 |
 | A1, A2, A3, A4 | Not triggerable. | — | No streaming-platform capture exists in this build. | DEFERRED | ADR-001, still deferred by ADR-002 |
+
+## Production verdict (2026-12-08)
+
+Run with `evals/queries/entry-survival.sql`, five queries, against the deployed D1. Every query excluding the guardrail filters `track LIKE 'eval-%'`.
+
+### What the measures returned
+
+| Measure | Threshold | Result | Verdict |
+|---|---|---|---|
+| **Outcome** — entries still in the pool and not dismissed after 14 days | at least half | **4 of 12 eligible entries survive** | **FAILS** |
+| **Leading indicator** — a return visit within seven days of a listener's first entry | at least one | 1 attributed listener, 1 entry, 1 day, no return | **NO READING** |
+| **Guardrail** — no entry is ever lost | zero rows disappear | 27 rows, ids 1–27, no gaps, no deletions | **PASSES** |
+
+Census: 27 rows total, 14 eval artifacts, 13 real, 5 real and undismissed, 12 of the 13 real rows unattributed.
+
+Outcome measure by day added:
+
+| Added on | Added | Still in pool | Dismissed | Day verdict |
+|---|---:|---:|---:|---|
+| 2026-09-23 | 4 | 0 | 4 | below half |
+| 2026-10-01 | 7 | 3 | 4 | below half |
+| 2026-11-19 | 1 | 1 | 0 | meets the measure |
+
+### The outcome measure fails, and it cannot be read as a result
+
+`PROJECT.md` states the stakes of this measure plainly: *"The pool's whole claim is that human-sourced music is worth keeping; if people add tracks and then dismiss them, the premise is wrong and no interface fixes that."* By the letter of that sentence, four survivors out of twelve refutes the premise.
+
+It does not, and the reason is a flaw in the measure rather than a let-off.
+
+**Eleven of the twelve eligible entries were created on two development days.** 2026-09-23 is the day the Worker and D1 build was committed in `mgt3745-hw4` (`b538f59`). 2026-10-01 is the HW5 delegation day — the bolt.new build, the RAT, the Prediction Stake. Those eleven rows are not entries a listener added; they are rows I created while building and testing.
+
+**And the dismissals on those days were almost certainly the dismissal feature being tested.** `EVALS.md`'s verification table records A7 as PASS, with the steps *"Dismiss an item, then try adding that track from that person"* and the observed result *"Refused with 'that track was dismissed from that person.'"* Verifying A7 requires dismissing an entry. Eight dismissals across two build days is what testing A7 and A9 looks like.
+
+**So the measure counts my test actions as listener rejections, and the schema cannot tell them apart.** There is no column recording why a row was dismissed or who dismissed it. The `eval-%` prefix catches rows the automated tests *created*; nothing catches rows I dismissed by hand while checking a feature. This is the same contamination that put 14 eval rows in production, arriving on the other side of the ledger.
+
+**The one row that is not development activity meets the measure.** 2026-11-19, one entry, still in the pool nineteen days later. That is a sample of one and is reported as such.
+
+### What this verdict actually is
+
+Not "the premise is wrong." Not "the measure passes." The honest statement is narrower and less comfortable than either:
+
+**The outcome measure is implemented, correct, and unreadable on this data.** It returns a number, the number is below the threshold, and the number is about me rather than about any listener. Nine weeks of the project ran before anyone thought to separate development activity from use, and by the time the query existed the window it measures was already full of my own testing.
+
+The measure would work. It needs two things the project does not have: entries created by people who are not me, and a way to distinguish a dismissal made by a listener from one made by a developer checking A7. Neither is achievable by 2026-12-14.
+
+### What I would have done differently, specifically
+
+**Written the query in September, not December.** `PROJECT.md` named this measure and specified it as *"a rerunnable query in `evals/queries/`"* from the first week. The folder held only a `README.md` until 2026-12-08. Had the query existed on 2026-09-23, its first run would have shown four rows added and four dismissed within the day, and the contamination would have been obvious while there was still time to use a separate database for development.
+
+**Used a local D1 for development.** `wrangler` supports `--local`, the `package.json` already has `npm run dev`, and nothing about this project needed the production database to test a dismiss button. Fourteen eval rows and eight hand dismissals all come from one decision never consciously made.
+
+**Recorded why a row was dismissed.** One nullable column — `dismissed_reason`, or even a `dismissed_by` matching `added_by` — would have made this measure readable without any extra discipline. ADR-003 added `added_by` for attribution on the way in and left the way out unattributed.
+
+### Guardrail, which does pass
+
+27 rows, ids 1 through 27, span 27, no gaps. `id` is `INTEGER PRIMARY KEY AUTOINCREMENT`, which never reuses a value, so an absent id would mean a deleted row. None are absent. Nothing in the Worker deletes, dismissal sets a flag, and the count reconciles against the 2026-12-01 pre-migration export of 21 rows plus the 6 added since.
+
+This is the measure `ADR-002` was written to secure, and it is the one measure in this project that reads cleanly on real data.
