@@ -35,10 +35,10 @@ Written 09/30/2026, before bolt.new saw any context file.
 
 | EARS row (feature) | Checked by | Where |
 |---|---|---|
-| A10 — WHEN a user adds a mood label to a pool item, THE SYSTEM SHALL store and display it | test | `evals/pool.test.mjs`, "A10: a label added to an entry is stored and returned with that entry" |
+| A10 — WHEN a user adds a mood label to a pool item, THE SYSTEM SHALL store and display it | test | `evals/pool.test.js`, "A10: a label added to an entry is stored and returned with that entry" |
 | A11 — WHEN a user filters by a label, THE SYSTEM SHALL display only items carrying it | human | Clicked each filter button on the running page; only matching items rendered |
-| A12 — IF a label is empty or over 30 characters, THEN THE SYSTEM SHALL reject it | test | `evals/pool.test.mjs`, "A12: a label longer than 30 characters is rejected with 400" |
-| A13 — THE SYSTEM SHALL offer only labels the user has created | test, judgment | `evals/pool.test.mjs`, "A13: a newly created entry carries no labels until the user adds one"; docs/JUDGMENT.md #9 |
+| A12 — IF a label is empty or over 30 characters, THEN THE SYSTEM SHALL reject it | test | `evals/pool.test.js`, "A12: a label longer than 30 characters is rejected with 400" |
+| A13 — THE SYSTEM SHALL offer only labels the user has created | test, judgment | `evals/pool.test.js`, "A13: a newly created entry carries no labels until the user adds one"; docs/JUDGMENT.md #9 |
 | A14 — WHILE a filter is active, THE SYSTEM SHALL name it and offer a way to clear it | judgment, human | docs/JUDGMENT.md #11; confirmed on the running page |
 
 A11 is the weakest row: it is the only one with no automated check, because filtering happens entirely in the page rather than at an endpoint the tests can call. The next eval to write is a DOM-level test of `renderPool` with a filter active. A12 was also judgment question #10, but the second grader left that one blank, so the test is its only working check.
@@ -73,16 +73,16 @@ Tight: **false.** Loose: **true**, though the dependency that mattered was the f
 | Criterion | Steps and input | Expected result | Observed result | Status | Evidence |
 |---|---|---|---|---|---|
 | A5 (normal action) | Enter a track and a source name, submit. | The item appears with "from [name]" and the date. | The item appeared with its source name and date. | PASS | `evals/worker.test.js` A5 test |
-| A5 (invalid input) | Enter a track, leave the source empty, submit. | Rejected with a message; nothing added. | The page rejected it and added nothing. | PASS | `evals/pool.test.mjs` A8 test |
+| A5 (invalid input) | Enter a track, leave the source empty, submit. | Rejected with a message; nothing added. | The page rejected it and added nothing. | PASS | `evals/pool.test.js` A8 test |
 | A5 (persistence across clients) | Add an entry, then open the page in a second browser. | The entry appears there too. | The entry appeared in the second browser. | PASS | See It Work GIF |
 | A6 | Add a track from one person, then the same track from a second. | One entry listing both names. | The two rows merged into one entry with both names. | PASS | Running page |
 | A7 | Dismiss an item, then try adding that track from that person. | The re-add is refused. | Refused with "that track was dismissed from that person." | PASS — was CANNOT TEST YET in HW3 | `worker.js` dismissal branch |
-| A8 (server 400) | POST a body with no source name. | 400 with a message naming the missing field. | 400 "source required", displayed on the page. | PASS | `evals/pool.test.mjs` |
+| A8 (server 400) | POST a body with no source name. | 400 with a message naming the missing field. | 400 "source required", displayed on the page. | PASS | `evals/pool.test.js` |
 | A9 (server 400) | Add the same track from the same person twice. | The second submission is refused. | Refused with "that track is already in the pool from that person." | PASS | `worker.js` validation |
-| A10 | Add a label to an item, then reload and check a second browser. | The label is stored server-side and returned with the entry. | The label persisted across reload and appeared in a second browser. | PASS | `evals/pool.test.mjs` |
+| A10 | Add a label to an item, then reload and check a second browser. | The label is stored server-side and returned with the entry. | The label persisted across reload and appeared in a second browser. | PASS | `evals/pool.test.js` |
 | A11 | Click a filter button. | Only items carrying that label are shown. | Only matching items rendered. | PASS | Human check; no automated test yet |
-| A12 | Submit a 31-character label. | Rejected with a message naming the limit. | 400 "label must be 30 characters or fewer". | PASS | `evals/pool.test.mjs` |
-| A13 | Create an entry and inspect its labels. | No labels until the user adds one. | `labels` came back empty. | PASS | `evals/pool.test.mjs` |
+| A12 | Submit a 31-character label. | Rejected with a message naming the limit. | 400 "label must be 30 characters or fewer". | PASS | `evals/pool.test.js` |
+| A13 | Create an entry and inspect its labels. | No labels until the user adds one. | `labels` came back empty. | PASS | `evals/pool.test.js` |
 | A14 | Activate a filter. | The page names the active label and offers a way to clear it. | The active filter was named with a working Clear button. | PASS | Human check; docs/JUDGMENT.md #11 |
 | Network failure | Load with `?apiDown`. | The page states the problem and throws nothing uncaught. | The page displayed "Could not load the pool. The server returned 404." | PASS | Browser console |
 | Server returns 500 | Force the Worker's error branch. | The page shows a server-error message. | Not tested. The branch only fires on an unexpected exception, which I cannot trigger on a deployed Worker without shipping broken code. | CANNOT TEST YET | — |

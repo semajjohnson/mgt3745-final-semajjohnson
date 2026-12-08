@@ -1,14 +1,45 @@
 # Self-Review
 
+Written 2026-12-08. Every "what I would improve" entry names something checkable in this repository rather than a sentiment, and four of them are defects found while writing this file.
+
 | Criterion | Evidence (link) | What I would improve |
 |---|---|---|
-| Specification | | |
-| Architecture | | |
-| Implementation | | |
-| Delegation | | |
-| Verification | | |
-| Communication | | |
-| Craft | | |
+| **Specification** | [FEATURES.md](../context/FEATURES.md) — EARS rows A5–A16, Kano-classified. [PROJECT.md](../context/PROJECT.md) records the adequacy bar moving from *why* a track was suggested to *who* it came from, because neither interviewee could be prompted into caring about explanation. That is why explanation is classified Indifferent and why no item in this build can exist without a person's name on it. | My own error log in [EVALS.md](../context/EVALS.md) names ambiguity in my writing as the most frequent failure category — 4 logged instances, more than any tool error. And [PROJECT.md](../context/PROJECT.md) still reads "the pool is single-user by design" seven days after [ADR-003](ADR-003.md) made it shared. The specification lags the build it is supposed to govern. |
+| **Architecture** | Three Gates with identical criteria and weights so they are comparable: [ADR-001](ADR-001.md) 91/45/43, [ADR-002](ADR-002.md) 80/55/46, [ADR-003](ADR-003.md) 88/54/51. Reversal triggers written in advance, and ADR-002's first one fired on its own terms when three people used one pool on 2026-11-20, which is what produced ADR-003. | [ADR-002](ADR-002.md)'s Gate table was blank in every commit while its prose claimed 87/54/40. It was reconstructed on 2026-11-05 and is labelled as reconstructed. A Gate scored after the decision is a rationalization with a table around it, and keeping the label is the only thing that makes it honest. |
+| **Implementation** | A deployed Worker and D1 behind a GitHub Pages front end, 9 code evals passing. A7 is enforced server-side in `worker/src/index.js` where the page cannot bypass it. `added_by` shipped 2026-12-01 with the row count reconciled 21 → 27 and nothing lost, against the [PROJECT.md](../context/PROJECT.md) guardrail. | **No Must-be feature in this project is built by hand.** [DDR-007](DDR-007.md) was written specifically to close that gap and its Outcome records that it did not. 41 of 96 substantive lines of my HW3 `app.js` survive in the shipped file, so the half a user touches is mine and the half that enforces the rules is not. |
+| **Delegation** | Seven DDRs with Trust Boundary statements in both directions, net hours in [DDR-LOG.md](DDR-LOG.md). [DDR-005](DDR-005.md) carries the recovered bolt.new session: the verbatim prompt, eighteen dependencies rather than the nine first recorded, and the finding that bolt disclosed the `localStorage` choice and asserted all five acceptance rows satisfied *in the same summary*. | Four of seven DDRs document document-writing; the two that produced the code actually running are the thinnest. [DDR-006](DDR-006.md)'s 500-path experiment has been outstanding ten weeks. And [DDR-007](DDR-007.md) is a delegation decision that was never consulted — it was committed, then contradicted the same afternoon. |
+| **Verification** | RAT and Prediction Stake committed **before** the build they predict — [`885ef0e`](https://github.com/semajjohnson/mgt3745-hw5) in `mgt3745-hw5`, 2026-10-01. The Tight prediction was wrong and the resolution says so. [JUDGMENT.md](JUDGMENT.md): 12 binary questions, two graders, 75% agreement, below my own 80% threshold and logged as a finding about the rubric. | Two defects found today. [EVALS.md](../context/EVALS.md) cites `evals/pool.test.mjs` eight times as evidence for A8, A10, A12 and A13 — **that file does not exist**; the runner's glob never matched it, so cited evidence never ran. And [PROJECT.md](../context/PROJECT.md)'s outcome measure promises a rerunnable query in `evals/queries/`, which contains only a README. The measure the project is judged by has no query behind it. |
+| **Communication** | The [README](../README.md)'s "On This Repository's History" section states that `git log` here begins 2026-11-03 and dates the real work against commits in the HW repositories, rather than letting a reader infer a three-month project from a one-month history. [DDR-005](DDR-005.md)'s three corrections are marked `[2026-12-01]` beside the original claims instead of silently replacing them. | A third defect found today: the file is committed as `docs/JUDGMENT (1).md` — a browser download name — so **every link to `docs/JUDGMENT.md` in the README and EVALS.md is dead**, including the one in the row above. The README also says "all seven code evals pass" (nine) and "the pool is single-user by design" (superseded a week ago). |
+| **Craft** | [STANDARDS.md](../context/STANDARDS.md) states prohibitions rather than only instructions, written *after* the error log established that four generated-code failures came from rules no file forbade. No credential anywhere in the repository; `backup.sql` gitignored before the first export. | Three credential-handling failures: a live token pasted into a chat on 2026-11-10, and twice more on 2026-12-01 — one to a shell prompt as a command, then a least-privilege token replaced with a ~200-permission dashboard preset when the narrow one could not deploy. Separately, 14 of 27 production rows are eval artifacts, because the evals write to the live database and dismiss rather than delete. And `.notice` has no rule in `styles.css`, so the one line in the interface that discloses the privacy exposure renders as plain body text. |
 
 ## Homogenization Check
-What about this deliverable could AI not have generated without you? Point to evidence: the Gate decisions, DDR rationale, the RAT, your real users, your decision memo.
+
+**What about this deliverable could AI not have generated without me?**
+
+Five things, each with a specific artifact behind it.
+
+**The adequacy bar moved because of two conversations.** I went into HW1 assuming the answer was transparency — that apps should explain why a track was suggested. Neither interviewee ever asked why, and neither could be prompted into caring. The bar moved from *why* to *who*, which is why [FEATURES.md](../context/FEATURES.md) classifies explanation as Indifferent and why nothing in this build can exist without a name attached. A model asked to design a music app would have built the explanation feature. The reason this one does not is that two people told me not to.
+
+**The Gate weights are facts about me.** Inspectability is weighted 4 and switching cost 4 because this is my first programming course and I cannot comfortably audit code I did not write — stated as a constraint in [PROJECT.md](../context/PROJECT.md) before it was ever used as a score. That constraint is what made Build beat Delegate in all three Gates. Someone else's weights produce a different project.
+
+**The Prediction Stake was committed before the build and was wrong.** [`885ef0e`](https://github.com/semajjohnson/mgt3745-hw5), 2026-10-01, before bolt.new saw a single file. I predicted it would pre-populate mood labels and violate A13. It did the opposite, and wrote a comment citing my acceptance row by number. The value of that record is entirely in its having been written first; a prediction produced after the fact is worth nothing, and nothing in this repository could reconstruct it.
+
+**Three real people used the deployed pool on 2026-11-20.** [FEEDBACK.md](FEEDBACK.md). The brother said it seemed "redundant because Spotify exists." The classmate made reuse conditional on other users existing. All three independently described a *sharing* product when the specification said personal archive. [ADR-003](ADR-003.md) exists because of those three sentences, and so does the `added_by` column. No amount of generated user research produces a brother who is unimpressed.
+
+**The corrections.** A fabricated feature reference in the team ADR-002, caught in review by Rishika. A Phase 2 artifact credited to Phase 1, caught by Aashi. A dependency count off by nine, found by opening the committed archive. A test file silently skipped by the runner's glob while EVALS.md cited it as evidence. Fourteen eval rows sitting in the production database since 2026-11-13. Three of those were errors in AI-drafted text that I found by checking the claim against the file it named.
+
+**And the counterweight, which belongs in the same section.** A great deal of the prose in this repository was drafted by Claude, including this file, and every instance is in [DDR-LOG.md](DDR-LOG.md). [DDR-007](DDR-007.md) records that the most recent code change was delegated after a DDR had committed to keeping it human. So the claim is not that AI could not have produced artifacts shaped like these — it could have produced something that reads much like this file, with plausible links.
+
+What it could not have produced is a record that keeps catching itself out. Every correction above exists because someone went back to the file, ran the command, counted the rows, and minded about the answer being different from the claim. That is the part of this project that is mine, and it is also the only part that would survive being checked by someone else.
+
+## What is still wrong on 2026-12-08
+
+Listed here rather than smoothed over, because a self-review that reads as finished when the work is not is the failure this file is supposed to catch.
+
+1. `docs/JUDGMENT (1).md` needs renaming to `JUDGMENT.md`; links in the README, EVALS.md and this file are dead until it is.
+2. EVALS.md's eight references to `evals/pool.test.mjs` must become `evals/pool.test.js`, and the sentence citing "DDR-001" for the `localStorage` finding now points at the wrong DDR — it is [DDR-005](DDR-005.md) in this repository.
+3. `evals/queries/` holds no query. The outcome measure has no implementation, and whatever is written must exclude `track LIKE 'eval-%'` or it will measure test rows.
+4. [PROJECT.md](../context/PROJECT.md) and [USERS.md](../context/USERS.md) still describe a single-user personal archive, which [ADR-003](ADR-003.md) point 5 requires updating.
+5. The README's eval count and single-user claim are both stale.
+6. [DDR-006](DDR-006.md)'s 500-path experiment is unrun.
+7. No Must-be feature is built by hand, and thirteen days of notice did not change that.
