@@ -32,15 +32,27 @@ Five things, each with a specific artifact behind it.
 
 What it could not have produced is a record that keeps catching itself out. Every correction above exists because someone went back to the file, ran the command, counted the rows, and minded about the answer being different from the claim. That is the part of this project that is mine, and it is also the only part that would survive being checked by someone else.
 
-## What is still wrong on 2026-12-08
+## Open defects, and what closed the rest
 
-Listed here rather than smoothed over, because a self-review that reads as finished when the work is not is the failure this file is supposed to catch.
+Written 2026-12-08, updated 2026-12-11. Closed items are kept with their dates rather than deleted, because a list that only ever shrinks silently is not a record.
 
-0. **The prohibition list that this project's whole error analysis called for was never written.** `SKILLS.md` says STANDARDS.md will gain an explicit list — no new storage mechanisms, no external origins, no dependencies — before the next delegation. It has ten rules and not one of them is that list. Audit 1 reported Rule 2 as containing the prohibition; it does not, and the Craft row of this file repeated that error until Audit 2 caught it on 2026-12-08. Four conclusions reaching the same recommendation, zero implementations, and two audits calling it done.
-1. `docs/JUDGMENT (1).md` needs renaming to `JUDGMENT.md`; links in the README, EVALS.md and this file are dead until it is.
-2. EVALS.md's eight references to `evals/pool.test.mjs` must become `evals/pool.test.js`, and the sentence citing "DDR-001" for the `localStorage` finding now points at the wrong DDR — it is [DDR-005](DDR-005.md) in this repository.
-3. `evals/queries/` holds no query. The outcome measure has no implementation, and whatever is written must exclude `track LIKE 'eval-%'` or it will measure test rows.
-4. [PROJECT.md](../context/PROJECT.md) and [USERS.md](../context/USERS.md) still describe a single-user personal archive, which [ADR-003](ADR-003.md) point 5 requires updating.
-5. The README's eval count and single-user claim are both stale.
-6. [DDR-006](DDR-006.md)'s 500-path experiment is unrun.
-7. No Must-be feature is built by hand, and thirteen days of notice did not change that.
+**Still open.**
+
+- **No Must-be feature is built by hand.** [DDR-007](DDR-007.md) was written to close this gap and its Outcome records that it did not. Thirteen days of notice did not change it and neither did the three after. This is the one item on the list that is a decision rather than a task.
+- **A 500 response body leaks database internals to the user.** Found 2026-12-11 when the 500 path was finally tested: the body names the engine, the table and the SQLite error class, and `savePool` renders a non-ok body verbatim. Two-line fix, deliberately not applied this close to the deadline. In the README's Known Defects.
+- **14 of 27 production rows are eval artifacts**, because the evals write to the live database and dismiss rather than delete. P7 in STANDARDS.md now forbids it; the existing rows stay.
+- **A11's filter behaviour has no automated test**, only a hand check.
+- **Nobody named in the pool has been told it is readable by anyone with the URL**, and there is still no route to removal. ADR-003 records this as accepted rather than solved, and it is the reversal trigger I am least prepared for.
+
+**Closed.**
+
+| Was wrong | Closed |
+|---|---|
+| The prohibition list the whole error analysis called for was never written, and two audits reported it as present | 2026-12-08 — P1 through P9 in [STANDARDS.md](../context/STANDARDS.md), each citing the DDR finding behind it |
+| `docs/JUDGMENT (1).md` carried a browser download name, so every link to `docs/JUDGMENT.md` was dead | 2026-12-08 — renamed |
+| EVALS.md cited `evals/pool.test.mjs` eight times; the file does not exist | 2026-12-08 — corrected to `pool.test.js`, and the `localStorage` finding recredited from DDR-001 to [DDR-005](DDR-005.md) |
+| `evals/queries/` held no query, so the outcome measure had no implementation | 2026-12-08 — `entry-survival.sql`, all three measures, excluding `track LIKE 'eval-%'` |
+| PROJECT.md and USERS.md still described a single-user personal archive | 2026-12-08 — rewritten for the shared pool, Job 3 added from the 2026-11-20 sessions |
+| The README's eval count and single-user claim were stale | 2026-12-08 |
+| [DDR-006](DDR-006.md)'s verification experiment was unrun since September | 2026-12-08 CORS half, 2026-12-11 the 500 half. Both found something: CORS is browser-enforced only, and the 500 body leaks internals |
+| The Craft row of this file claimed STANDARDS.md stated prohibitions | 2026-12-08 — corrected the same day Audit 2 caught it |

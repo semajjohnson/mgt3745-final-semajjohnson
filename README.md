@@ -92,5 +92,5 @@ Listed here because [docs/SELF-REVIEW.md](docs/SELF-REVIEW.md) found them while 
 
 - The production database holds 14 eval rows out of 27, because the code evals write to it and dismiss rather than delete. Development should have used `--local` from the start.
 - A11's filter behaviour has no automated test; it is checked by hand only.
-- [DDR-006](docs/DDR-006.md)'s 500-path verification experiment has been outstanding since October.
+- A 500 response body names the database engine and the table (`server error: D1_ERROR: no such table: entries: SQLITE_ERROR`), and `savePool` in `app.js` renders a non-ok response body verbatim, so a failed save would show that text to a user. Found 2026-12-11 by the test recorded in [context/EVALS.md](context/EVALS.md). Left unfixed rather than changing the deployed Worker three days out; the fix is two lines in the catch block.
 - Nobody named in the pool has been told it is now readable by anyone with the URL, and there is still no route to removal.
