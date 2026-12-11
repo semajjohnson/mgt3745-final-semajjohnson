@@ -4,7 +4,7 @@
 
 **Deployed:** [https://semajjohnson.github.io/mgt3745-final-semajjohnson/](https://semajjohnson.github.io/mgt3745-final-semajjohnson/)
 **Status:** Working. The front end is served from GitHub Pages and calls a Cloudflare Worker backed by D1; all nine code evals pass against the deployed API. Since [ADR-003](docs/ADR-003.md) the pool is **one shared pool with no access control** — everyone who opens the URL sees every entry and can add to it — and each entry records both the person a track came from and the person who added it. Incomplete: F1 and F3, automatic capture from a listening session, are deferred because no platform exposes shared-session data ([ADR-001](docs/ADR-001.md)); accounts and per-user scoping are deferred by ADR-003.
-**Hours spent:** 40
+**Hours spent:** 49
 
 **The outcome measure does not pass.** First run 2026-12-08: 4 of 12 eligible entries survive fourteen days, against a threshold of half. The guardrail passes cleanly and the leading indicator has no reading. Why that outcome number is about my own development activity rather than about any listener is set out in the production verdict in [context/EVALS.md](context/EVALS.md), and it is a finding about the measure rather than a result for the product.
 
