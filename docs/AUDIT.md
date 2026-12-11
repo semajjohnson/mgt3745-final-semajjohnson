@@ -87,4 +87,20 @@ So the single most-repeated conclusion in this project — write the prohibition
 - Audit 1 remediations before the milestone check-in: see [DDR-004](DDR-004.md)
 - `docs/JUDGMENT (1).md` renamed to `JUDGMENT.md`; eight `evals/pool.test.mjs` references corrected in EVALS.md: 2026-12-08
 - PROJECT.md and USERS.md rewritten for the shared pool; README, FEEDBACK and SELF-REVIEW updated: 2026-12-08
-- Audit 2 remediations: *pending — the four unactioned Audit 1 verdicts and the findings above.*
+- **Audit 2 remediations, 2026-12-08**, direct commits to `main`:
+  - `dc10e22` `docs/JUDGMENT (1).md` renamed; eight `evals/pool.test.mjs` references corrected
+  - `3f0d9d1` `evals/queries/entry-survival.sql`, the outcome measure's missing implementation
+  - `675e462` production verdict added to EVALS.md
+  - `dd492ba` PROJECT.md and USERS.md rewritten for the shared pool
+  - `4281fdf` README: eval count, shared pool, known defects
+  - `347d258` FEEDBACK.md: disappointment counts, two spellings, a false limitation claim
+  - `b3c5314` the CORS experiment owed since September
+  - `8135218` STANDARDS.md P1–P9, the prohibition list this audit found was never written
+  - `96e0eb9` FAILURES.md moved to `docs/`; `context/curiosity/` and `context/README.md` removed; `worker.js` paths corrected — closing three Audit 1 verdicts
+  - `75c8b12` CLAUDE.md and AGENTS.md split, closing Audit 1's Merge verdict
+  - `1f8c700` DESIGN.md written and the shared-pool disclosure styled, closing the last Audit 1 verdict
+  - `c12f5fb` ARCHITECTURE.md, TOOLS.md and SKILLS.md brought current
+  
+- **Audit 2 remediations, 2026-12-11**, [pull request #10](https://github.com/semajjohnson/mgt3745-final-semajjohnson/pull/10): the 500-path verification, the last CANNOT TEST YET in `context/EVALS.md`.
+
+**On pull requests.** Audit 1's remediations and most of Audit 2's went to `main` as direct commits, listed above by SHA. Only the final batch went through a pull request. That is a change of practice made on 2026-12-11 and written into `context/AGENTS.md` the same day: routine commits go direct, and the batch an audit verdict produces goes through a branch and a PR so the audit has something to cite. Recording the split rather than implying every remediation was reviewed, because none of the twelve commits above was.
