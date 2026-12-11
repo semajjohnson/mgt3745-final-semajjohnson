@@ -9,7 +9,7 @@
     "db:export": "wrangler d1 export mgt3745-entries --remote --output=backup.sql",
     "dev": "wrangler dev --config worker/wrangler.toml",
     "deploy": "wrangler deploy --config worker/wrangler.toml",
-    "test": "node --test \"evals/**/*.test.js\"",
+    "test": "API=${API:-https://mgt3745-hw4.semajjohnson.workers.dev} node --test \"evals/**/*.test.js\"",
     "test:proxy": "node --test \"worker/test/*.test.js\""
   },
   "devDependencies": {
